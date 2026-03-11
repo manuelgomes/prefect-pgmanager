@@ -193,7 +193,7 @@ class WorkflowDBManager:
 
         # 3. Apply migrations (sync Alembic, run in thread executor)
         if self._migration_runner is not None:
-            await asyncio.get_event_loop().run_in_executor(
+            await asyncio.get_running_loop().run_in_executor(
                 None, self._migration_runner.upgrade, dsn
             )
 
