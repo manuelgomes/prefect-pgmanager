@@ -18,6 +18,7 @@ from __future__ import annotations
 import logging
 import re
 from pathlib import Path
+from urllib.parse import urlparse, urlunparse
 
 logger = logging.getLogger(__name__)
 
@@ -64,10 +65,15 @@ class MigrationRunner:
         cfg = self._build_config(target_dsn)
         from alembic import command  # type: ignore
 
+        parsed = urlparse(target_dsn)
+        safe_netloc = parsed.hostname
+        if parsed.port:
+            safe_netloc = f"{safe_netloc}:{parsed.port}"
+        safe_dsn = urlunparse(parsed._replace(netloc=f"***:***@{safe_netloc}"))
         logger.info(
-            "Applying Alembic migrations (revision=%r) to %r",
+            "Applying Alembic migrations (revision=%r) to %s",
             revision,
-            target_dsn,
+            safe_dsn,
         )
         command.upgrade(cfg, revision)
         logger.info("Migrations complete")
